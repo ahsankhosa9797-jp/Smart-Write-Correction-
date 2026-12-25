@@ -1,0 +1,4 @@
+Flask>=3.0,<4
+language-tool-python==2.9.4
+spacy>=3.8,<3.9
+python-docx>=1.1,<2
