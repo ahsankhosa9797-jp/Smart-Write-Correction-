@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SmartWrite</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <header>
+      <h1>SmartWrite</h1>
+      <p>English text error detection and correction</p>
+    </header>
+    <main>
+      <section>
+        <h2>Original text</h2>
+        <textarea
+          id="text"
+          spellcheck="false"
+          placeholder="Type or paste your English text here."
+        ></textarea>
+        <div class="row">
+          <label
+            >Upload .docx <input type="file" id="file" accept=".docx"
+          /></label>
+          <button id="check" class="primary">Check text</button>
+        </div>
+        <p id="status" role="status"></p>
+      </section>
+      <section>
+        <h2>Errors <span id="count"></span></h2>
+        <div class="row">
+          <button id="acceptAll" disabled>Accept all suggestions</button>
+          <button id="apply" class="primary" disabled>
+            Apply accepted corrections
+          </button>
+        </div>
+        <div id="errors">Check your text to see errors here.</div>
+      </section>
+      <section id="result" hidden>
+        <h2>Corrected text</h2>
+        <div id="corrected"></div>
+        <div class="row">
+          <button id="download" class="primary">Download .docx</button>
+        </div>
+      </section>
+    </main>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>
