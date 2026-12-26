@@ -1,5 +1,7 @@
 const $ = (id) => document.getElementById(id);
-let paragraphs = [], errors = [], corrected = [];
+let paragraphs = [],
+  errors = [],
+  corrected = [];
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -15,7 +17,11 @@ async function request(url, options) {
   return data;
 }
 
-const asJson = (body) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const asJson = (body) => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
 
 function reset() {
   errors = [];
@@ -59,21 +65,40 @@ function render() {
     const card = el("div", "", `card ${error.state || ""}`);
     const wrong = el("p", "");
     wrong.append(el("del", error.original));
-    card.append(el("strong", `${error.type} error, paragraph ${error.paragraph + 1}`), wrong, el("p", error.message));
+    card.append(
+      el("strong", `${error.type} error, paragraph ${error.paragraph + 1}`),
+      wrong,
+      el("p", error.message),
+    );
     const row = el("div", "", "row");
     if (error.suggestions.length) {
       const select = el("select", "");
       select.setAttribute("aria-label", "Suggestion");
-      error.suggestions.forEach((s) => select.add(new Option(s.trim() ? s : "(fix spacing)", s)));
+      error.suggestions.forEach((s) =>
+        select.add(new Option(s.trim() ? s : "(fix spacing)", s)),
+      );
       select.value = error.choice ?? error.suggestions[0];
-      select.onchange = () => { error.choice = select.value; $("result").hidden = true; };
-      const accept = el("button", "Accept", error.state === "accepted" ? "active" : "");
+      select.onchange = () => {
+        error.choice = select.value;
+        $("result").hidden = true;
+      };
+      const accept = el(
+        "button",
+        "Accept",
+        error.state === "accepted" ? "active" : "",
+      );
       accept.onclick = () => decide(error, "accepted");
       row.append(select, accept);
     } else {
-      row.append(el("em", "No automatic fix. Please edit the sentence yourself."));
+      row.append(
+        el("em", "No automatic fix. Please edit the sentence yourself."),
+      );
     }
-    const reject = el("button", "Reject", error.state === "rejected" ? "active" : "");
+    const reject = el(
+      "button",
+      "Reject",
+      error.state === "rejected" ? "active" : "",
+    );
     reject.onclick = () => decide(error, "rejected");
     row.append(reject);
     card.append(row);
@@ -88,9 +113,12 @@ function applyAccepted() {
   corrected = paragraphs.map((paragraph, number) => {
     // Array.from keeps positions equal to Python's (emoji safe).
     const chars = Array.from(paragraph);
-    errors.filter((e) => e.paragraph === number && e.state === "accepted")
+    errors
+      .filter((e) => e.paragraph === number && e.state === "accepted")
       .sort((a, b) => b.start - a.start) // right to left keeps positions valid
-      .forEach((e) => chars.splice(e.start, e.end - e.start, e.choice ?? e.suggestions[0]));
+      .forEach((e) =>
+        chars.splice(e.start, e.end - e.start, e.choice ?? e.suggestions[0]),
+      );
     return chars.join("");
   });
   $("corrected").textContent = corrected.join("\n");
@@ -102,7 +130,9 @@ $("check").onclick = check;
 $("apply").onclick = applyAccepted;
 $("text").oninput = reset;
 $("acceptAll").onclick = () => {
-  errors.filter((e) => e.suggestions.length).forEach((e) => (e.state = "accepted"));
+  errors
+    .filter((e) => e.suggestions.length)
+    .forEach((e) => (e.state = "accepted"));
   $("result").hidden = true;
   render();
 };
@@ -123,8 +153,14 @@ $("file").onchange = async () => {
 };
 
 $("download").onclick = async () => {
-  const response = await fetch("/api/download", asJson({ paragraphs: corrected }));
-  if (!response.ok) { $("status").textContent = "Download failed."; return; }
+  const response = await fetch(
+    "/api/download",
+    asJson({ paragraphs: corrected }),
+  );
+  if (!response.ok) {
+    $("status").textContent = "Download failed.";
+    return;
+  }
   const link = document.createElement("a");
   link.href = URL.createObjectURL(await response.blob());
   link.download = "corrected.docx";
@@ -132,3 +168,16 @@ $("download").onclick = async () => {
   URL.revokeObjectURL(link.href);
 };
 
+// Auto correct: accept every suggestion (except rejected ones) and apply it
+$("auto").onclick = () => {
+  const fixable = errors.filter(
+    (e) => e.suggestions.length && e.state !== "rejected",
+  );
+  if (!fixable.length) {
+    $("status").textContent = "Nothing to correct. Check your text first.";
+    return;
+  }
+  fixable.forEach((e) => (e.state = "accepted"));
+  render();
+  applyAccepted();
+};
