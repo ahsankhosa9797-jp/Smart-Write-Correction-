@@ -13,6 +13,7 @@
     <header>
       <h1>SmartWrite</h1>
       <p>English text error detection and correction</p>
+      <button id="theme" type="button">🌙 Dark / Light</button>
     </header>
     <main>
       <section>
@@ -33,6 +34,7 @@
       <section>
         <h2>Errors <span id="count"></span></h2>
         <div class="row">
+          <button id="auto" class="primary">Auto correct</button>
           <button id="acceptAll" disabled>Accept all suggestions</button>
           <button id="apply" class="primary" disabled>
             Apply accepted corrections
@@ -49,5 +51,16 @@
       </section>
     </main>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+      const root = document.documentElement;
+      if (localStorage.getItem("theme") === "dark") root.classList.add("dark");
+      document.getElementById("theme").onclick = () => {
+        root.classList.toggle("dark");
+        localStorage.setItem(
+          "theme",
+          root.classList.contains("dark") ? "dark" : "light",
+        );
+      };
+    </script>
   </body>
 </html>
