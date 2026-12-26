@@ -1,8 +1,15 @@
 """Error detection using LanguageTool and spaCy."""
+import os
 from functools import lru_cache
+from pathlib import Path
 
 import language_tool_python
 import spacy
+
+# Reuse the LanguageTool copy that is already downloaded
+folders = sorted(Path.home().glob(".cache/language_tool_python/LanguageTool-*"))
+if folders:
+    os.environ["LTP_JAR_DIR_PATH"] = str(folders[-1])
 
 SKIP = {"STYLE", "REDUNDANCY", "PLAIN_ENGLISH"}  # no rewriting of content
 PLURAL_VERB = {"was": "were", "is": "are", "has": "have"}
